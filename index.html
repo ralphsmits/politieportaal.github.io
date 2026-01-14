@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Politieportaal — Conclusie Insturen</title>
+
+  <style>
+    :root{
+      --bg: #0a1323;
+      --panel: rgba(255,255,255,.06);
+      --line: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --brand: #2b72ff;
+      --brand2: #39b4ff;
+      --danger: #ff4d4d;
+      --ok: #32d583;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+      --mono: ui-monospace, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--text);
+      font-family:var(--sans);
+      background:
+        radial-gradient(1000px 700px at 20% 10%, rgba(43,114,255,.22), transparent 60%),
+        linear-gradient(180deg, #071022 0%, #060b16 100%);
+    }
+
+    .wrap{ max-width:1100px; margin:0 auto; padding:24px; }
+
+    .topbar{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:14px 18px;
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .crest{
+      width:42px; height:42px; border-radius:12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      display:grid; place-items:center;
+      font-weight:800;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:18px;
+      margin-top:18px;
+    }
+    @media(max-width:900px){ .grid{ grid-template-columns:1fr; } }
+
+    .card{
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .cardHead{
+      padding:18px;
+      border-bottom:1px solid rgba(255,255,255,.1);
+    }
+    .cardBody{ padding:18px; }
+
+    label{ font-size:12px; color:var(--muted); }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    @media(max-width:600px){ .row{ grid-template-columns:1fr; } }
+
+    .field{
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.2);
+    }
+
+    select, input, textarea{
+      width:100%;
+      margin-top:6px;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color:white;
+    }
+
+    textarea{ min-height:90px; }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    button{
+      border:0;
+      border-radius:14px;
+      padding:12px 16px;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .primary{
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      color:white;
+    }
+
+    .danger{
+      background: rgba(255,77,77,.15);
+      color:white;
+      border:1px solid rgba(255,77,77,.4);
+    }
+
+    .result{
+      margin-top:14px;
+      padding:14px;
+      border-radius:14px;
+      display:none;
+    }
+    .result.show{ display:block; }
+    .result.ok{
+      background: rgba(50,213,131,.15);
+      border:1px solid rgba(50,213,131,.4);
+    }
+    .result.bad{
+      background: rgba(255,77,77,.12);
+      border:1px solid rgba(255,77,77,.4);
+    }
+
+    .sidebarList{ padding:18px; display:flex; flex-direction:column; gap:12px; }
+
+    .kv{
+      padding:14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.2);
+    }
+
+    footer{
+      margin-top:18px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="crest">PP</div>
+      <div>
+        <strong>Politieportaal</strong><br>
+        <span style="font-size:12px;color:var(--muted)">Digitale meldkamer</span>
+      </div>
+    </div>
+    <div style="font-family:var(--mono);font-size:12px" id="caseId">CASE-XXXX</div>
+  </header>
+
+  <main class="grid">
+
+    <section class="card">
+      <div class="cardHead">
+        <strong>Conclusie insturen</strong>
+        <p style="font-size:13px;color:var(--muted)">
+          Kies wie de dader is en met welk wapen de moord is gepleegd.
+        </p>
+      </div>
+
+      <div class="cardBody">
+        <form id="form">
+
+          <div class="row">
+            <div class="field">
+              <label>Verdachte</label>
+              <select id="suspect" required>
+                <option value="">-- Kies --</option>
+                <option>Lara Brouwers</option>
+                <option>Frans van den Broek</option>
+                <option>Rowena van Assendelft</option>
+                <option>Sonnie Zuurveld</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Moordwapen</label>
+              <select id="weapon" required>
+                <option value="">-- Kies --</option>
+                <option>Pistool</option>
+                <option>Doodgeslagen</option>
+                <option>Vergiftigd</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Naam onderzoeker (optioneel)</label>
+            <input id="detective" placeholder="Bijv. Team 3A">
+          </div>
+
+          <div class="field">
+            <label>Korte onderbouwing (optioneel)</label>
+            <textarea id="motivation"></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Verstuur conclusie</button>
+            <button class="danger" type="reset">Wis formulier</button>
+          </div>
+
+          <div class="result" id="result"></div>
+
+        </form>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="cardHead"><strong>Dossier-info</strong></div>
+      <div class="sidebarList">
+        <div class="kv">Systeem: Politieportaal v1.0</div>
+        <div class="kv" id="timeNow">—</div>
+        <div class="kv">Opslag: lokaal in browser</div>
+      </div>
+    </aside>
+
+  </main>
+
+  <footer>
+    <div>© Politieportaal.nl — interne testomgeving</div>
+    <div>SEC: ON • LOG: LOCAL</div>
+  </footer>
+
+</div>
+
+<script>
+  const CORRECT = { suspect: "Lara Brouwers", weapon: "Pistool" };
+
+  function makeCaseId(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "CASE-";
+    for(let i=0;i<8;i++) out += chars[Math.floor(Math.random()*chars.length)];
+    return out;
+  }
+
+  function now(){
+    return new Date().toLocaleString("nl-NL");
+  }
+
+  const caseId = makeCaseId();
+  document.getElementById("caseId").textContent = caseId;
+
+  function tick(){
+    document.getElementById("timeNow").textContent = "Tijd: " + now();
+  }
+  tick(); setInterval(tick, 1000);
+
+  const form = document.getElementById("form");
+  const result = document.getElementById("result");
+
+  form.addEventListener("submit", (e)=>{
+    e.preventDefault();
+
+    const suspect = document.getElementById("suspect").value;
+    const weapon = document.getElementById("weapon").value;
+
+    if(!suspect || !weapon){
+      result.className = "result show bad";
+      result.textContent = "Je moet zowel een verdachte als een moordwapen kiezen.";
+      return;
+    }
+
+    const correct = (suspect === CORRECT.suspect && weapon === CORRECT.weapon);
+
+    const payload = {
+      caseId,
+      time: now(),
+      suspect,
+      weapon,
+      verdict: correct ? "CORRECT" : "INCORRECT"
+    };
+
+    localStorage.setItem("politieportaal:"+caseId, JSON.stringify(payload));
+
+    if(correct){
+      result.className = "result show ok";
+      result.textContent = "Conclusie bevestigd. De juiste dader en het juiste wapen zijn gekozen.";
+    } else {
+      result.className = "result show bad";
+      result.textContent = "Conclusie onjuist. Deze combinatie klopt niet.";
+    }
+  });
+
+  form.addEventListener("reset", ()=>{
+    result.className = "result";
+    result.textContent = "";
+  });
+</script>
+
+</body>
+</html>
